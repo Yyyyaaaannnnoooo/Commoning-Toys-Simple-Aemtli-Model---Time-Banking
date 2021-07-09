@@ -1,5 +1,14 @@
 class Plot {
+  /**
+   * @class
+   * @param {Number} commoner_num number of commoners instantiated in the model
+   */
   constructor(commoner_num) {
+    // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ //
+    // this Object below contains   //
+    // all the data features needed //
+    // to plot the information      //
+    // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ //
     this.data = {
       general_happyness: [],
       agents_happyness: this.init_happyness(),
@@ -9,15 +18,19 @@ class Plot {
     }
     // console.log(this.data.agents_happyness);
     // this.data.agents_happyness.forEach( row => console.log(row))
+
+    /// ~~~ set agets_happyness to empty array ~~~ ///
     for (let i = 0; i < commoner_num; i++) {
       this.data.agents_happyness[i] = []
     }
+    /// ~~~ adjust this to have more data points shown in the plot ~~~ ///
     this.max_data_points = 200
+    /// ~~~ initialize the chart ~~~ ///
     this.chart
     this.init_chart()
   }
 
-  init_happyness(num){
+  init_happyness(num) {
 
     let arr = []
     for (let i = 0; i < num; i++) {
@@ -29,7 +42,14 @@ class Plot {
     }
     return arr
   }
-
+  /**
+    * Set the data do be displayed as a plot
+    * @param {Number} general_happyness value passed from the model
+    * @param {Array} agents_happyness Array of happynes data-points
+    * @param {Number} damage value of the damage at a specific time
+    * @param {Number} unusable number of unusable fields at a specific time
+    * @param {Number} days number of days passed from the beginning of the simulation
+    */
   set_data(general_happyness, agents_happyness, damage, unusable, days) {
     this.data.general_happyness.push(general_happyness)
     this.check_overflow_data(this.data.general_happyness)
@@ -49,19 +69,28 @@ class Plot {
     this.check_overflow_data(this.data.datum)
   }
 
-  check_overflow_data(arr){
-    if(arr.length > this.max_data_points){
+  /**
+   * removes the first element of the array if the number of data-points
+   * exceeds the maximum allowed data points, this can be set above in line 27
+   * @param {Array} arr
+   */
+  check_overflow_data(arr) {
+    if (arr.length > this.max_data_points) {
       arr.splice(0, 1)
     }
   }
-
+  /**
+   * @returns width and height of the HTML container element
+   */
   get_dims() {
     return {
       w: document.getElementById('chart').getBoundingClientRect().width,
       h: innerHeight - 100
     }
   }
-
+  /**
+   * initializes the chart according to the c3.js standards
+   */
   init_chart() {
     this.chart = c3.generate({
       bindto: '#chart',
@@ -113,7 +142,9 @@ class Plot {
       // }
     })
   }
-
+  /**
+   * updates all the values that are passed to the chart object
+   */
   update_chart() {
     // this.parse_data(this.data)
     // console.log(this.parse_data(this.data))
@@ -123,7 +154,11 @@ class Plot {
     });
   }
 
-
+  /**
+   * convert the data so taht is readable for the c3.js
+   * plot generator
+   * @param {Object} obj
+   */
   parse_data(obj) {
     const values = []
     Object.keys(obj).forEach(key => {

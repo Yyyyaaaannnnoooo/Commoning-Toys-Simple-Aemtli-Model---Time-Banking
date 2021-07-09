@@ -140,7 +140,7 @@ p{
     width: 200px;
     height: 100vh;
     border-left: solid 2px #000;
-    background-color: #ccc3;
+    background-color: rgba(204, 204, 204, 0.65);
     
 }
 #drag-bar{

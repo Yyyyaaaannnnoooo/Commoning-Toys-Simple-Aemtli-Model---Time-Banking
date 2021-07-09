@@ -1,6 +1,6 @@
 class Community {
   /**
-   * 
+   * @class
    * @param {Object} community_args {
                                       num_commoners: Number, | amount of commoners
                                       monthly_hours: Number, | hours the commoner needs to fulfill each month
@@ -10,18 +10,19 @@ class Community {
                                   }
    */
   constructor(community_args) {
-
+    /// ~~~ number of monthly hours the commoners have to work ~~~ ///
     this.monthly_hours = community_args.monthly_hours
-
+    /// ~~~ a string describing how the commoners engage with tasks       ~~~ ///
+    /// ~~~ so to say the tendency to execute, swap or not execute a task ~~~ ///
     this.commoners_trait = community_args.commoners_trait
-
+    /// ~~~ describes the tendency of the commoners to help ech other ~~~ ///
     this.collaborability = community_args.collaborability
-
+    /// ~~~ describes how much a cell is used up when a commoner steps on it ~~~ ///
     this.usage = community_args.usage
-
+    /// ~~~ after which value the cell turns to damaged, so to say in need of repair ~~~ ///
     this.damage_threshold = 255
 
-
+    /// ~~~ color palette describing the health of each cell ~~~ ///
     this.colors = {
       healty: color('#fff'),//#80dd80
       damaged: color('#000'),
@@ -38,10 +39,13 @@ class Community {
     this.vision = community_args.vision
     this.protestant = community_args.protestant()
     // this.display()
-
+    /// ~~~ initialize the plot ~~~ ///
     this.plot = new Plot(community_args.num_commoners)
   }
-
+  /**
+   * initializes the grid creating an Object in each cell
+   * @returns {Array} 2D array of Objects containing the position, usability and value of the cell
+   */
   init_infrastructure() {
     let arr = []
     for (let i = 0; i < sizes.grid; i++) {
@@ -61,15 +65,23 @@ class Community {
     }
     return arr
   }
-
+  /**
+   * initialize the commoners and return them as an array
+   * @param {Number} num number of commoners playing the simulation
+   * @param {Number} collaborability tendency for the commoner to collaborate with others
+   * @returns {Array} Array of commoners objects
+   */
   init_commoners(num, collaborability) {
     const arr = []
     for (let i = 0; i < num; i++) {
-      arr[i] = new Commoner(this.commoners_trait, collaborability, this.monthly_hours, i)
+      arr[i] = new Commoner(this.commoners_trait, this.monthly_hours, i)
     }
     return arr
   }
 
+  /**
+   * draws the grid to the canvas using p5.js jargon
+   */
   display() {
     let x = 0;
     this.infrastructure.forEach(col => {
@@ -92,6 +104,9 @@ class Community {
 
   }
 
+  /**
+   * move the commoners on the grid and calculate the usage of it
+   */
   use_infrastructure() {
     this.commoners.forEach(commoner => {
       const position = commoner.position
@@ -107,6 +122,12 @@ class Community {
     })
   }
 
+  /**
+   * this method checks who are the closer commoners around damaged
+   * cell and signals them to repair it. the commoners go through a
+   * decision making porcess to select who is ging to repair the
+   * cell
+   */
   restore_infrastructure() {
 
     // noLoop()
@@ -143,6 +164,12 @@ class Community {
     // loop()
   }
 
+  /**
+   * the neighbouring commoners of the cell in need to repair go trough a decision making process
+   * which returns a boolean that tells the infrastructure whether the cell is going to be repaired or not
+   * @param {Array} neighbours list of commoners neighbouring the current cell
+   * @returns {Boolean} whether the commoners decide to repair or not
+   */
   decision_making(neighbours) {
     const available = neighbours.filter(commoner => commoner.decision() === 'work')
     if (available.length < 1) {
@@ -167,6 +194,12 @@ class Community {
     return true
   }
 
+  /**
+   * Depending on how hight the collaborabilty value is set this method
+   * makes the commoners collaborate or not, if they don't collaborate the
+   * happiness of the commoners decreases, while it increases if they work together
+   * @param {Array} available list of available commoners to repair the cell
+   */
   solve_conflict(available) {
 
     // just pick a random agent and reduce the happiness of the other/s
@@ -189,7 +222,11 @@ class Community {
       available.forEach(commoner => commoner.reduce_happiness(1))
     }
   }
-
+  /**
+   * Advances the simulation by 1 hour
+   * therefore the naming of this method
+   * is not correct...🤷🏻‍♂️
+   */
   next_day() {
     this.check_infrastructure_usability()
 
@@ -218,7 +255,9 @@ class Community {
       })
     }
   }
-
+  /**
+   * @returns {Number} average happiness of the community
+   */
   get_avg_happiness() {
     const happiness = this.commoners.map(commoner => commoner.happiness)
     // console.log(happiness);
@@ -227,35 +266,52 @@ class Community {
     return sum_happiness / this.commoners.length
   }
 
+  /**
+   * @returns {Number} amount of damaged cells in the infrastructure
+   */
   get_damaged_infrastructure() {
     const damage = []
     this.infrastructure.forEach(col => col.forEach(el => { if (el.consumed === true && el.usable === true) damage.push(el) }))
     return damage
   }
-
+  /**
+   * @returns {Number} amount of unusable cells in the infrastructure
+   */
   get_unusable_infrastructure() {
     const unusable = []
     this.infrastructure.forEach(col => col.forEach(el => { if (el.consumed === true && el.usable === false) unusable.push(el) }))
     return unusable
   }
-
+  /**
+   * sets the usability to false. it is used when the cell reaches  maximum damage and is not usable anymore
+   */
   check_infrastructure_usability() {
     this.infrastructure.forEach(col => col.forEach(el => { if (el.value > this.max_damage_value) el.usable = false }))
   }
-
+  /**
+   * moves the commoners on the grid infrastructure
+   */
   move_commoners() {
     this.commoners.forEach(commoner => commoner.move())
     this.use_infrastructure()
     this.restore_infrastructure()
   }
+  /**
+   * Show commoners on the grid
+   */
   show_commoners() {
     this.commoners.forEach(commoner => commoner.display())
   }
 
-  show_commoners_happiness(){
+  /**
+   * Show commoners happiness as an emoji
+   */
+  show_commoners_happiness() {
     this.commoners.forEach(commoner => commoner.show_happiness())
   }
-
+  /**
+   * passes the current state of the infrastructure to the plot class
+   */
   set_plot_data() {
     const avg_happiness = this.get_avg_happiness()
     const damaged = (this.get_damaged_infrastructure().length / (sizes.grid * sizes.grid)) * 100

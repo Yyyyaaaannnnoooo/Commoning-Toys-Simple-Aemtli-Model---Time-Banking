@@ -66,7 +66,7 @@
                     VISION
 
                  -->
-      <p>vision: <span id="vision">1</span></p>
+      <p>visibility: <span id="vision">1</span></p>
       <input type="range" autocomplete="off" name="vision" min="1" max="10" step="1" value="1"
         oninput="community_args.vision = parseInt(this.value); set_label(this.name, this.value)"><br>
       <!-- 
@@ -94,7 +94,7 @@
     </div>
     <div class="rotated-title">
       <p>data visualization</p>
-      <input type="range" name="bg" id="bg" min="0" max="1" step="0.1" oninput="change_alpha(this)">
+      <!-- <input type="range" name="bg" id="bg" min="0" max="1" step="0.1" oninput="change_alpha(this)"> -->
     </div>
     <div class="chart" id="chart"></div>
   </div>
