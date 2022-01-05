@@ -12,6 +12,7 @@ class Plot {
     this.data = {
       general_happyness: [],
       agents_happyness: this.init_happyness(),
+      inequality_happiness: [],
       damage: [],
       unusable: [],
       datum: []
@@ -28,6 +29,7 @@ class Plot {
     /// ~~~ initialize the chart ~~~ ///
     this.chart
     this.init_chart()
+    this.init_bar_chart()
   }
 
   init_happyness(num) {
@@ -50,7 +52,7 @@ class Plot {
     * @param {Number} unusable number of unusable fields at a specific time
     * @param {Number} days number of days passed from the beginning of the simulation
     */
-  set_data(general_happyness, agents_happyness, damage, unusable, days) {
+  set_data(general_happyness, agents_happyness, inequality, damage, unusable, days) {
     this.data.general_happyness.push(general_happyness)
     this.check_overflow_data(this.data.general_happyness)
     // change this to make add array as a column
@@ -60,6 +62,8 @@ class Plot {
       this.check_overflow_data(row)
       idx++
     })
+    this.data.inequality_happiness.push(inequality)
+    this.check_overflow_data(this.data.inequality_happiness)
     // this.data.agents_happyness.push(agents_happyness)
     this.data.damage.push(damage)
     this.check_overflow_data(this.data.damage)
@@ -151,11 +155,61 @@ class Plot {
     const data = JSON.parse(JSON.stringify(this.data))
     this.chart.load({
       columns: this.parse_data(data)
-    });
+    })
+
+
+    this.bar_chart.load({
+      json: this.parse_data_happiness(data['agents_happyness']),
+      keys: {
+        x: 'name',
+        value: ['value']
+      }
+    })
   }
 
   /**
-   * convert the data so taht is readable for the c3.js
+   * initialize bar chart according to c3.js standards
+   */
+  init_bar_chart() {
+    this.bar_chart = c3.generate({
+      bindto: '#bar-chart',
+      size: {
+        width: 1000,
+        height: 650
+        // width: this.get_dims().w * 0.95,
+        // height: this.get_dims().h * 0.75
+      },
+      padding: {
+        top: 75,
+        right: 75,
+        bottom: 75,
+        left: 75
+      },
+      data: {
+        json: {},
+        type: 'bar',
+        order: null
+      },
+      keys: {
+        x: 'name',
+        value: ['value']
+      },
+      axis: {
+        x: {
+          type: 'category'
+        }
+      },
+      color: {
+        pattern: ['#00f', '#f00']
+      },
+      legend: {
+        show: false
+      },
+    })
+  }
+
+  /**
+   * convert the data so that is readable for the c3.js
    * plot generator
    * @param {Object} obj
    */
@@ -177,5 +231,24 @@ class Plot {
       }
     })
     return values
+  }
+
+
+  parse_data_happiness(data) {
+    // get the las element as array
+    // console.log(data)
+    const last_elements = []
+    for (let index = 0; index < data.length; index++) {
+      const element = data[index]
+      // last_elements.push([`commoner_${index}`, element[element.length - 1]])
+      last_elements.push({
+        name: `cmmnr_${index}`,
+        value: element[element.length - 1]
+      })
+
+    }
+    const result = last_elements.sort((a, b) => a['value'] - b['value'])
+    return result
+    // console.log(last_elements)
   }
 }

@@ -209,7 +209,7 @@ class Community {
       const hours = 0.5 / available.length
       available.forEach(commoner => {
         commoner.work(hours)
-        commoner.happiness += 0.5
+        commoner.increase_happiness(0.5)
       })
     } else {
 
@@ -266,6 +266,11 @@ class Community {
     return sum_happiness / this.commoners.length
   }
 
+  get_inequality_happiness() {
+    const happiness = this.commoners.map(commoner => commoner.happiness).sort((a, b) => a - b)
+    return happiness[0] - happiness[happiness.length - 1]
+  }
+
   /**
    * @returns {Number} amount of damaged cells in the infrastructure
    */
@@ -317,6 +322,9 @@ class Community {
     const damaged = (this.get_damaged_infrastructure().length / (sizes.grid * sizes.grid)) * 100
     const unusable = (this.get_unusable_infrastructure().length / (sizes.grid * sizes.grid)) * 100
     const commoners_happiness = this.commoners.map(commoner => commoner.happiness)
-    this.plot.set_data(avg_happiness, commoners_happiness, damaged, unusable, this.days)
+
+    const inequality = this.get_inequality_happiness()
+
+    this.plot.set_data(avg_happiness, commoners_happiness, inequality, damaged, unusable, this.days)
   }
 }

@@ -56,18 +56,21 @@ select {
 button {
     font-family: Courier, monospace;
 }
-p{
-	margin: 0;
-	padding: 0.5rem 0 0.5rem 0;
-	border: 0;
-	font-size: 1rem;
-	font: inherit;
-	vertical-align: baseline;
+
+p {
+    margin: 0;
+    padding: 0.5rem 0 0.5rem 0;
+    border: 0;
+    font-size: 1rem;
+    font: inherit;
+    vertical-align: baseline;
 }
-.title{
+
+.title {
     font-size: 2rem;
 }
-.rotated-title{
+
+.rotated-title {
     z-index: 999999;
     width: 100vh;
     font-size: 2rem;
@@ -134,16 +137,17 @@ p{
     transform: translate(-50%, -50%); */
 }
 
-.data-viz{
+.data-viz {
     position: fixed;
     right: 0px;
     width: 200px;
     height: 100vh;
     border-left: solid 2px #000;
     background-color: rgba(204, 204, 204, 0.65);
-    
+    overflow-y: scroll;
 }
-#drag-bar{
+
+#drag-bar {
     cursor: ew-resize;
     position: fixed;
     position: fixed;
@@ -151,4 +155,26 @@ p{
     width: 0px;
     height: 100vh;
     border-left: solid 2px #0f0;
+}
+
+/*tool tip hel styling*/
+
+[data-title] {
+    /* position: relative; */
+    cursor: help;
+}
+
+.help-tip {
+    /* content: attr(data-title); */
+    z-index: 99999999999;
+    display: none;
+    position: fixed;
+    max-width: 250px;
+    padding: 0.25rem;
+    /* border-radius: 2px; */
+    background: #cccd;
+    color: #00f;
+    font-size: 12px;
+    /* font-family: sans-serif; */
+    box-shadow: #f00 3px 3px;
 }

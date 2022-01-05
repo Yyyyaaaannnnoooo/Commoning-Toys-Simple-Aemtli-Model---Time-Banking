@@ -12,7 +12,7 @@ class Commoner {
       y: 0
     }
     this.monthly_hours = monthly_hours
-    this.happiness = random_int(100)
+    this.happiness = 100 //random_int(100)
     this.id = nf(id, 4)
 
 
@@ -90,11 +90,16 @@ class Commoner {
       } else if (action === 'rest') {
         // console.log('rest');
         this.resting = true
-        this.happiness++
+        this.increase_happiness(1)
       }
       return action
     }
   }
+
+  increase_happiness(val) {
+    this.happiness += val
+  }
+
   /**
    * @returns {String} an action from the actions global Array, see globals.js
    */

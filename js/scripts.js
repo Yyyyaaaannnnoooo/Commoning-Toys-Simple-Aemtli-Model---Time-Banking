@@ -24,3 +24,22 @@ const change_alpha = (el) => {
     data_viz_div.style.backgroundColor = `rgba(204, 204, 204, ${el.value})`
     // data_viz_div.setAttribute('style', `rgba(204, 204, 204, ${el.value})`)
 }
+
+
+// suggestions tips
+
+const help_tip = document.querySelector('div.help-tip')
+document.onmousemove = mouse => {
+    help_tip.style.top = mouse.y - 10 + 'px';
+    help_tip.style.left = mouse.x + 10 + 'px';
+}
+const tooltips_el = document.querySelectorAll('[data-title]')
+tooltips_el.forEach(tip => {
+    tip.addEventListener('mouseover', elt => {
+        help_tip.textContent = tip.dataset['title'];
+        help_tip.style.display = 'block';
+    })
+    tip.addEventListener('mouseleave', elt => {
+        help_tip.style.display = 'none';
+    })
+})
