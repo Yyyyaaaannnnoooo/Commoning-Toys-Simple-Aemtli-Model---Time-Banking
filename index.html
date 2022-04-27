@@ -11,6 +11,8 @@
   <script src="js/libraries/c3.min.js"></script>
   <script src="js/libraries/p5.min.js"></script>
   <script src="js/utils.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/showdown/1.9.1/showdown.min.js"></script>
 </head>
 
 <body>
@@ -116,6 +118,35 @@
   <script src="js/commoner.js"></script>
   <script src="js/plot.js"></script>
   <script src="js/index.js"></script>
+  <div class="description-container">
+    <div class="model-description"></div>
+  </div>
+  <script>
+    const converter = new showdown.Converter()
+    const description = document.querySelector('.model-description')
+
+    const show_description = url => {
+
+      fetch(url)
+        .then(res => res.text())
+        .then(res => build_html(res))
+        .catch(err => console.log(err))
+    }
+
+
+    const build_html = md => {
+      const html = converter.makeHtml(md)
+      description.innerHTML = html
+    }
+
+    show_description('README.md')
+
+    const description_container = document.querySelector('.description-container')
+    description_container.addEventListener('click', e => {
+      description_container.style.visibility = 'hidden'
+      document_start = true
+    })
+  </script>
 </body>
 
 </html>

@@ -3,6 +3,8 @@ let cnv
 const happy_span = document.getElementById('happiness')
 const damage_span = document.getElementById('damage')
 const unusable_span = document.getElementById('unusable')
+
+let document_start = false
 function setup() {
   cnv = createCanvas(sizes.grid * sizes.cell, sizes.grid * sizes.cell);
   cnv.parent('p5')
@@ -11,11 +13,11 @@ function setup() {
 }
 
 function draw() {
-  step()
+  if (document_start) { step() }
 
 }
 
-function step(){
+function step() {
   // background(125)
 
   community.display()
@@ -25,17 +27,17 @@ function step(){
 
   const happiness = community.get_avg_happiness()
   happy_span.textContent = happiness
-  const damage  = community.get_damaged_infrastructure().length
+  const damage = community.get_damaged_infrastructure().length
   damage_span.textContent = damage
-  const unusable  = community.get_unusable_infrastructure().length
+  const unusable = community.get_unusable_infrastructure().length
   unusable_span.textContent = unusable
 }
 
-function mouseClicked(){
+function mouseClicked() {
   step()
 }
 
-function restart_model(){
+function restart_model() {
   const selected_trait = document.getElementById('select-traits').value
   community_args.commoners_trait = selected_trait
   community = new Community(community_args);
